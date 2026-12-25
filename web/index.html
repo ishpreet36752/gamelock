@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Lock</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='8' width='16' height='16' rx='1.5' fill='none' stroke='%23ecebe6' stroke-width='2.4'/%3E%3Crect x='10' y='14' width='19' height='4.5' fill='%23ecebe6'/%3E%3Ccircle cx='7.5' cy='12.5' r='1.6' fill='%23ecebe6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="rail" id="rail">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="16" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="10" y="14" width="19" height="4.4" fill="currentColor"/><path d="M24 10.5h5v11h-5" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".45"/><circle cx="7.5" cy="12.5" r="1.5" fill="currentColor"/></svg>
+    <div class="wordmark"><b>GAME LOCK</b></div>
+  </div>
+  <nav id="tabs"><i class="rail-mark" id="railMark"></i>
+    <button data-tab="overview" title="Key 1"><span class="c">Overview</span><span class="pip" data-rp="overview"></span><span class="v" data-rv="overview">Overview</span><span class="m" data-rm="overview"><i></i></span></button>
+    <button data-tab="cpu" title="Key 2"><span class="c">Processor</span><span class="pip" data-rp="cpu"></span><span class="v" data-rv="cpu">Processor</span><span class="m" data-rm="cpu"><i></i></span></button>
+    <button data-tab="gpu" title="Key 3"><span class="c">Graphics</span><span class="pip" data-rp="gpu"></span><span class="v" data-rv="gpu">Graphics</span><span class="m" data-rm="gpu"><i></i></span></button>
+    <button data-tab="ram" title="Key 4"><span class="c">Memory</span><span class="pip" data-rp="ram"></span><span class="v" data-rv="ram">Memory</span><span class="m" data-rm="ram"><i></i></span></button>
+    <button data-tab="nvme" title="Key 5"><span class="c">Drives</span><span class="pip" data-rp="nvme"></span><span class="v" data-rv="nvme">Drives</span><span class="m" data-rm="nvme"><i></i></span></button>
+    <button data-tab="power" title="Key 6"><span class="c">Power</span><span class="pip" data-rp="power"></span><span class="v" data-rv="power">Power</span><span class="m" data-rm="power"><i></i></span></button>
+    <button data-tab="net" title="Key 7"><span class="c">Network</span><span class="pip" data-rp="net"></span><span class="v" data-rv="net">Network</span><span class="m" data-rm="net"><i></i></span></button>
+    <div class="rail-sep"></div>
+    <button data-tab="lock" title="Key 8"><span class="c">Lock</span><span class="pip" data-rp="lock"></span><span class="v" data-rv="lock">Game Lock</span><span class="m" data-rm="lock"><i></i></span></button>
+    <button data-tab="frames" title="Key 9"><span class="c">Frames</span><span class="pip" data-rp="frames"></span><span class="v" data-rv="frames">Frames &amp; latency</span><span class="m" data-rm="frames"><i></i></span></button>
+    <button data-tab="log" title="Key 0"><span class="c">Black box</span><span class="pip" data-rp="log"></span><span class="v" data-rv="log">Black box</span><span class="m" data-rm="log"><i></i></span></button>
+    <button data-tab="bench" title="Key -"><span class="c">Benchmark</span><span class="pip" data-rp="bench"></span><span class="v" data-rv="bench">Benchmark</span><span class="m" data-rm="bench"><i></i></span></button>
+    <button data-tab="settings" title="Key ="><span class="c">Settings</span><span class="pip" data-rp="settings"></span><span class="v" data-rv="settings">Settings</span><span class="m" data-rm="settings"><i></i></span></button>
+  </nav>
+  <div class="rail-foot" id="sideFoot"></div>
+</aside>
+
+<div class="shell" id="shell">
+<header class="top">
+  <button class="tgt" id="targetChip" title="Selected game (Lock page)"><span class="dot" id="targetDot"></span><span class="tgt-t"><span id="targetName">No game selected</span><span id="targetSub">auto-detect</span></span></button>
+  <div class="top-stats" id="topStats"></div>
+  <div class="spacer"></div>
+  <button class="bolt" id="lockBtn"><span class="bolt-ico"><i class="bolt-case"></i><i class="bolt-bar"></i><i class="bolt-strike"></i></span><span class="bolt-txt"><b id="lockLabel">Lock game</b><small id="lockSub">pick a game first</small></span></button>
+</header>
+<div class="ann" id="ann"></div>
+<div id="banner" class="banner" hidden></div>
+<div id="toast" class="toast" hidden></div>
+<div id="modal" class="modal" hidden><div class="modal-box" id="modalBox"></div></div>
+
+<main>
+<!-- ============================================================ 01 SYS / OVERVIEW -->
+<section id="tab-overview" class="tab">
+  <div class="ov-top">
+    <div class="pnl fill">
+      <header><h3>Inside your PC, live</h3>
+        <div class="r legend"><span><span class="badge m">M</span>measured</span><span><span class="badge e">E</span>estimated</span><span><span class="badge u">U</span>unavailable</span><span class="c-dim">hover for details</span></div></header>
+      <div class="board-wrap"><canvas id="boardCanvas"></canvas><div id="boardTip" class="tip" hidden></div></div>
+    </div>
+    <div class="pnl" id="gamePnl">
+      <header><h3>Game</h3><span class="r hd" id="ovGameState">no game</span></header>
+      <div class="game-body">
+        <canvas id="fpsTape" class="tape"></canvas>
+        <div class="game-read">
+          <div class="gr-top"><span class="rd-xl" id="ovFps">--</span><span class="unit" style="margin-bottom:6px">fps</span></div>
+          <div class="gr-l" id="ovFpsSub">average · 10 s window</div>
+          <div class="cells" id="ovCells"></div>
+        </div>
+      </div>
+      <div class="limiter" id="ovLimiter"></div>
+    </div>
+  </div>
+  <div class="mods" id="mods"></div>
+  <div class="ov-bot">
+    <div class="pnl"><header><h3>Checklist</h3><span class="r"><span class="pf-sum" id="ovPreSum"></span><a class="link" data-go="lock">full checklist</a></span></header><div class="bd tight"><div class="pf compact" id="ovPre"><div class="empty">Running checks…</div></div></div></div>
+    <div class="pnl"><header><h3>Storage activity</h3><span class="r"><a class="link" data-go="nvme">drives</a></span></header><div class="bd tight" id="ovDisks"></div></div>
+    <div class="pnl"><header><h3>Quick actions</h3></header>
+      <div class="bd">
+        <div class="qa">
+          <button class="qbtn" id="qaClean"><i class="ic ic-ram"></i><span>Clean RAM</span><small id="qaCleanSub">trim + standby</small></button>
+          <button class="qbtn" id="qaLock"><i class="ic ic-lock"></i><span id="qaLockLbl">Lock game</span><small id="qaLockSub">pick a game first</small></button>
+          <button class="qbtn" id="qaApp" data-go="lock"><i class="ic ic-shield"></i><span>App lock</span><small id="qaAppSub">off</small></button>
+          <button class="qbtn" id="qaRec" data-go="log"><i class="ic ic-rec"></i><span>Black box</span><small id="qaRecSub">standby</small></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 02 CPU -->
+<section id="tab-cpu" class="tab">
+  <div class="page-head"><div><h1 id="cpuName">CPU</h1><div class="sub" id="cpuSub">processor · per-thread load and clocks</div></div><div class="kpis" id="cpuKpis"></div></div>
+  <div class="grid g21">
+    <div class="pnl"><header><h3>Cores and threads</h3><span class="r hd">level = load of each thread</span></header><div class="bd"><canvas id="cpuDie" class="die-wrap"></canvas></div></div>
+    <div class="pnl"><header><h3>Thermal</h3><span class="r hd" id="cpuThermState"></span></header>
+      <div class="bd" style="display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px"><canvas id="cpuTape" class="tape" style="height:236px"></canvas><div id="cpuTherm"></div></div></div>
+  </div>
+  <div class="grid g21">
+    <div class="pnl"><header><h3>Telemetry</h3><span class="r hd">magenta = limit</span></header><div class="bd"><canvas id="cpuLanes" class="lanes"></canvas></div></div>
+    <div class="pnl"><header><h3>Who is using the CPU</h3><span class="r hd">share of the whole CPU</span></header><div class="bd"><div class="tower" id="cpuTower"></div></div></div>
+  </div>
+  <div class="pnl"><header><h3>Processor tuning</h3><span class="r hd" id="tuneState"></span></header><div class="bd" id="cpuTune"></div></div>
+</section>
+
+<!-- ============================================================ 03 GPU -->
+<section id="tab-gpu" class="tab">
+  <div class="page-head"><div><h1 id="gpuName">GPU</h1><div class="sub" id="gpuSub">graphics · NVML + PDH</div></div><div class="kpis" id="gpuKpis"></div></div>
+  <div id="gpuSleep"></div>
+  <div class="grid g3">
+    <div class="pnl"><header><h3>Power &amp; clocks</h3></header><div class="bd"><div id="gpuPower"></div><div id="gpuClocks"></div></div></div>
+    <div class="pnl fill"><header><h3>GPU traffic</h3><span class="r hd">PCIe to and from RAM, VRAM</span></header><div class="board-wrap"><canvas id="gpuFlow"></canvas><div id="gpuTip" class="tip" hidden></div></div></div>
+    <div class="pnl"><header><h3>Engines &amp; memory</h3></header><div class="bd" id="gpuEngines"></div></div>
+  </div>
+  <div class="grid g21">
+    <div class="pnl"><header><h3>Telemetry</h3><span class="r hd">magenta = limit</span></header><div class="bd"><canvas id="gpuLanes" class="lanes"></canvas></div></div>
+    <div class="pnl"><header><h3>Who is using the GPU</h3><span class="r"><span class="seg-ctl" id="gpuSeg"><button data-k="gpu" class="on">Engines</button><button data-k="vram">VRAM</button></span></span></header><div class="bd"><div class="tower" id="gpuTower"></div></div></div>
+  </div>
+  <div class="grid g2">
+    <div class="pnl"><header><h3>Overclock</h3><span class="r"><span class="tag" id="ocTag">not touched</span></span></header><div class="bd" id="gpuOc"></div></div>
+    <div id="igpuCard"></div>
+  </div>
+</section>
+
+<!-- ============================================================ 04 MEM -->
+<section id="tab-ram" class="tab">
+  <div class="page-head"><div><h1>Memory</h1><div class="sub">what RAM holds right now · one cell = 64 MB</div></div><div class="kpis" id="ramKpis"></div></div>
+  <div class="grid g21">
+    <div class="pnl"><header><h3>Memory map</h3><span class="r legend" id="ramLegend"></span></header><div class="bd"><canvas id="ramMap" class="memmap"></canvas><canvas id="ramChart" style="height:90px;margin-top:10px"></canvas></div></div>
+    <div class="pnl"><header><h3>Clean RAM</h3></header><div class="bd">
+      <div class="row" style="margin-top:0"><button class="btn primary" data-clean="both">Clean · trim + standby</button></div>
+      <div class="row"><button class="btn" data-clean="trim">Trim background apps</button><button class="btn" data-clean="purge">Empty standby</button></div>
+      <div id="cleanResult" class="clean-result"></div>
+      <p class="hint">Trim moves background apps' memory to standby. Emptying standby frees cached files. Both are <b>temporary</b>: Windows refills them as apps run, and neither touches the game, its children, audio, DWM or Game Lock. The modified list is never flushed (that would add SSD writes). The real fix for high usage is closing the biggest apps listed here.</p>
+    </div></div>
+  </div>
+  <div class="grid g3">
+    <div class="pnl"><header><h3>Who is using RAM</h3><span class="r hd">private memory</span></header><div class="bd"><div class="tower" id="ramTower"></div></div></div>
+    <div class="pnl"><header><h3>Advice</h3></header><div class="bd"><div id="ramAdvice" class="tips"></div></div></div>
+    <div class="pnl"><header><h3>Modules</h3><span class="r hd">SMBIOS</span></header><div class="bd" id="ramMods"></div></div>
+  </div>
+</section>
+
+<!-- ============================================================ 05 SSD -->
+<section id="tab-nvme" class="tab">
+  <div class="page-head"><div><h1>Drives</h1><div class="sub">health log (SMART) · live I/O</div></div>
+    <label class="field small"><span class="lbl">Hours used per day</span><input type="number" id="hoursDay" min="1" max="24" style="width:64px"></label></div>
+  <div id="nvmeDisks"></div>
+  <div class="grid g2">
+    <div class="pnl fill"><header><h3>Disk ↔ RAM traffic</h3></header><div class="board-wrap" style="min-height:280px"><canvas id="nvmeFlow"></canvas><div id="nvmeTip" class="tip" hidden></div></div></div>
+    <div class="pnl"><header><h3>Who is reading &amp; writing</h3><span class="r"><span class="badge e">E</span><span class="hd">includes cached and network I/O</span></span></header><div class="bd"><div class="tower" id="ioTower"></div></div></div>
+  </div>
+</section>
+
+<!-- ============================================================ 06 PWR -->
+<section id="tab-power" class="tab">
+  <div class="page-head"><div><h1>Power</h1><div class="sub">What the parts draw right now</div></div><div class="kpis" id="powKpis"></div></div>
+  <div class="pnl" style="margin-bottom:12px"><header><h3>Where the watts go</h3><div class="r legend"><span><span class="badge m">M</span>measured</span><span><span class="badge e">E</span>estimated</span><span><span class="badge u">U</span>unavailable</span><span class="c-dim">faster dashes = more watts</span></div></header>
+    <div class="board-wrap power-wrap"><canvas id="powerCanvas"></canvas><div id="powerTip" class="tip" hidden></div></div></div>
+  <div class="grid g2">
+    <div class="pnl"><header><h3>Battery</h3></header><div class="bd" id="powBatt"></div></div>
+    <div class="pnl"><header><h3>Components</h3></header><div class="bd" id="powParts"></div></div>
+  </div>
+</section>
+
+<!-- ============================================================ 07 NET -->
+<section id="tab-net" class="tab">
+  <div class="page-head"><div><h1>Network</h1><div class="sub">ping · lag spikes · Ethernet adapter</div></div><div class="kpis" id="netKpis"></div></div>
+  <div class="pnl" style="margin-bottom:12px"><header><h3>Ping</h3><div class="r legend"><span><i style="background:var(--ink)"></i>internet</span><span><i style="background:var(--cya)"></i>your router</span><span><i style="background:var(--mag)"></i>80 ms</span></div></header>
+    <div class="bd"><canvas class="chart" id="netChart" height="260"></canvas><p class="foot" id="netNote">1.1.1.1 and your router, once a second, last 2 minutes. The game server's own ping is not visible here.</p></div></div>
+  <div class="grid g2">
+    <div class="pnl"><header><h3>Lag spikes · over 50 ms or lost</h3><span class="r"><span class="badge e">E</span><span class="hd">likely cause</span></span></header><div class="bd" id="netSpikes"></div></div>
+    <div class="pnl"><header><h3>Ethernet adapter</h3><span class="r"><button class="btn ghost" id="nicRestore" hidden>Restore originals</button><button class="btn" id="nicApply" hidden>Apply low-latency settings</button></span></header><div class="bd"><div id="nicList"></div>
+      <p class="foot" id="nicFoot" hidden>Applying restarts the adapter: the network drops for about 8 seconds. The original values are saved first.</p></div></div>
+  </div>
+</section>
+
+<!-- ============================================================ 08 LOCK -->
+<section id="tab-lock" class="tab">
+  <div class="page-head"><div><h1>Game Lock</h1><div class="sub">Check, pick the game, lock</div></div><div class="kpis" id="lockKpis"></div></div>
+  <div class="grid g2">
+    <div class="pnl"><header><h3>Checklist before you play</h3><span class="r"><span class="pf-sum" id="pfSum"></span><button class="btn sm" id="pfRefresh">Re-check</button></span></header><div class="bd tight"><div class="pf" id="pfList"><div class="empty">Running checks…</div></div></div></div>
+    <div style="display:grid;gap:12px;align-content:start">
+      <div class="pnl"><header><h3>Game</h3><span class="r"><label class="switch small"><input type="checkbox" id="autoDetect"><span></span> Auto-detect</label></span></header>
+        <div class="bd">
+          <p class="hint" style="margin-top:0">Detected from windows using the GPU, fullscreen windows and game library folders. Or choose any window below.</p>
+          <div id="candidates" class="cands"></div>
+          <div class="row"><select id="windowPick" style="flex:1;min-width:0"><option value="">Choose a window manually…</option></select><button class="btn" id="pickBtn">Use</button></div>
+          <div id="targetInfo" class="target-info"></div>
+        </div></div>
+      <div class="pnl" id="armPnl"><header><h3>What the lock will do</h3><span class="r hd" id="armState"></span></header><div class="bd"><div class="arm" id="armList"></div></div></div>
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="pnl"><header><h3>Lock settings</h3></header><div class="bd"><div class="opts" id="opts"></div></div></div>
+    <div class="pnl"><header><h3>App lock · block other apps</h3>
+        <span class="r"><label class="switch"><input type="checkbox" id="alOn"><span></span> Block</label><label class="switch small"><input type="checkbox" id="alDry"><span></span> Dry run</label></span></header>
+      <div class="bd">
+        <p class="hint" style="margin-top:0">While locked, only the game and the apps below may start. Anything else that opens is closed within about a second. Windows, services, Store apps, drivers, security, anti-cheat, audio and input apps are never touched. Apps already open are left alone unless you choose to close them when you lock.</p>
+        <div class="chips" id="alAllow"></div>
+        <div class="row"><input id="alAdd" placeholder="add an app (spotify.exe) or a folder (D:\Tools\)" style="flex:1;min-width:220px"><button class="btn" id="alAddBtn">Allow</button></div>
+        <div class="row"><button class="btn ghost" id="alReset">Reset to Discord and Steam</button><button class="btn ghost" id="alPreview">Preview what would close</button></div>
+        <pre class="log small" id="alLog">App lock is off.</pre>
+      </div></div>
+  </div>
+  <div class="pnl" style="margin-bottom:12px">
+    <header><h3>Apps competing for your PC</h3>
+      <span class="r"><button class="btn ghost sm" id="selSuggested">Select suggested</button><button class="btn ghost sm" id="selNone">Clear</button><label class="switch small"><input type="checkbox" id="showProtected"><span></span> Show protected</label></span></header>
+    <div class="bd">
+      <p class="hint" style="margin-top:0">Ticked apps get lower priority, power-saving mode and the efficiency cores while locked. Protected apps are never touched. Your choices are remembered per game.</p>
+      <div class="table-wrap"><table class="tbl" id="compTable">
+        <thead><tr><th></th><th>App</th><th>Type</th><th class="n">CPU</th><th class="n">GPU</th><th class="n">RAM</th><th class="n">I/O*</th><th>Note</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="foot">*I/O = Windows per-process transfer counters: includes cached file, network and device I/O, so it is an upper bound on disk use (estimated).</p>
+    </div>
+  </div>
+  <div class="pnl"><header><h3>Activity</h3></header><div class="bd"><pre class="log" id="lockLog">Not locked.</pre></div></div>
+</section>
+
+<!-- ============================================================ 09 FRM -->
+<section id="tab-frames" class="tab">
+  <div id="pmStatus" class="pm-status"></div>
+  <div class="tiles" id="frameTiles"></div>
+  <div class="grid g21">
+    <div class="pnl"><header><h3>Frame time</h3>
+        <span class="r"><label class="chk"><input type="checkbox" id="showCpu" checked> CPU busy</label><label class="chk"><input type="checkbox" id="showGpu" checked> GPU busy</label><label class="chk"><input type="checkbox" id="showPers" checked> Persistence</label></span></header>
+      <div class="scope-wrap"><canvas id="ftCanvas"></canvas></div>
+      <div class="meas" id="scopeMeas"></div>
+    </div>
+    <div class="pnl"><header><h3>What holds the FPS back</h3></header>
+      <div class="bd" id="frLimiter"></div></div>
+  </div>
+  <div class="grid g2">
+    <div class="pnl"><header><h3>Frame-time distribution</h3><span class="r hd" id="distNote"></span></header><div class="bd"><canvas id="distCanvas" class="dist"></canvas></div></div>
+    <div class="pnl"><header><h3>Display</h3></header><div class="bd" id="displayCard"></div></div>
+  </div>
+  <div class="pnl" style="margin-bottom:12px">
+    <header><h3>Click-to-photon pipeline</h3><span class="r hd" id="pipeNote"></span></header>
+    <div class="bd"><div id="pipeline" class="pipeline"></div><div id="pipeCards" class="pipe-cards"></div></div>
+  </div>
+  <div class="pnl"><header><h3>Mouse &amp; keyboard</h3></header><div class="bd" id="inputCard"></div></div>
+</section>
+
+<!-- ============================================================ 10 LOG / BLACK BOX -->
+<section id="tab-log" class="tab">
+  <div class="page-head"><div><h1>Black box</h1><div class="sub">every gaming session, recorded once a second · written to disk when the game stops</div></div><div class="kpis" id="logKpis"></div></div>
+  <div class="grid g12">
+    <div class="pnl"><header><h3>Sessions</h3><span class="r"><label class="switch small"><input type="checkbox" id="recOn"><span></span> Record</label></span></header><div class="ss-list" id="ssList"><div class="empty" style="padding:14px">Loading…</div></div></div>
+    <div class="pnl" id="repPnl"><header><h3 id="repTitle">Session report</h3><span class="r" id="repActs"></span></header><div id="repBody"><div class="empty" style="padding:14px">Play a game with a target selected: Game Lock records the session automatically and it appears here when the game closes.</div></div></div>
+  </div>
+</section>
+
+<!-- ============================================================ 11 A/B -->
+<section id="tab-bench" class="tab">
+  <div class="page-head"><div><h1>A/B benchmark</h1><div class="sub">Game Lock off vs on · ABBA order</div></div></div>
+  <div class="grid g2">
+    <div class="pnl"><header><h3>Setup</h3></header><div class="bd">
+      <ol class="steps">
+        <li>Get to a scene you can repeat exactly: an in-game benchmark, a replay or demo, or standing still at a fixed spot.</li>
+        <li>Let shaders compile first (play a minute) and keep settings, resolution and power source the same.</li>
+        <li>Press <b>Start</b> here or <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>B</kbd> in game. Runs alternate OFF, ON, ON, OFF… so heat build-up hits both equally.</li>
+      </ol>
+      <div class="form">
+        <label>Scene name <input id="bScene" placeholder="e.g. CS2 benchmark map, spawn T"></label>
+        <label>Capture per run (s) <input id="bDur" type="number" min="10" max="600"></label>
+        <label>Warm-up before each run (s) <input id="bWarm" type="number" min="3" max="120"></label>
+        <label>Rounds (each = 1 OFF + 1 ON) <input id="bRounds" type="number" min="1" max="5"></label>
+      </div>
+      <p class="hint">Uses the apps ticked on the Lock page and the same lock settings (app lock is not used during benchmarks).</p>
+      <div class="row"><button class="btn primary" id="bStart">Start benchmark</button><button class="btn" id="bStop">Stop</button></div>
+      <div id="bLive" class="b-live"></div>
+    </div></div>
+    <div class="pnl"><header><h3>Result</h3></header><div class="bd" id="bResult"><p class="hint">No result yet.</p></div></div>
+    <div class="pnl span2"><header><h3>History</h3></header><div class="bd" id="bHistory"></div></div>
+  </div>
+</section>
+
+<!-- ============================================================ 12 CFG -->
+<section id="tab-settings" class="tab">
+  <div class="page-head"><div><h1>Settings</h1><div class="sub">sampling · overlay · hotkeys · system</div></div></div>
+  <div class="grid g2">
+    <div class="pnl"><header><h3>Sampling &amp; display</h3></header><div class="bd">
+      <label class="field">Sampling interval <input type="range" id="rate2" min="100" max="2000" step="50"> <output id="rate2Out" class="c-cya num"></output></label>
+      <p class="hint">How often the numbers are read. The graphs glide in between, so a slower setting still looks smooth and costs less. Process lists update every 2 seconds. When this window is minimised the live stream pauses and nothing is drawn.</p>
+      <label class="field">Frame stats window
+        <select id="fWin"><option value="5">5 s</option><option value="10">10 s</option><option value="30">30 s</option><option value="60">60 s</option></select></label>
+      <label class="switch"><input type="checkbox" id="lowFx"><span></span> Low-effects mode (half the frame rate, fewer lights, no glow)</label>
+      <label class="switch" style="margin-top:10px"><input type="checkbox" id="calmOn"><span></span> Calm while you play: nothing moves between data updates while your game has focus</label>
+    </div></div>
+    <div class="pnl"><header><h3>In-game overlay</h3></header><div class="bd">
+      <label class="switch"><input type="checkbox" id="ovOn"><span></span> Show overlay (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>O</kbd>)</label>
+      <label class="field">Corner
+        <select id="ovCorner"><option value="top-left">Top left</option><option value="top-right">Top right</option><option value="bottom-left">Bottom left</option><option value="bottom-right">Bottom right</option></select></label>
+      <label class="field">Size <input type="range" id="ovScale" min="0.7" max="1.8" step="0.1"></label>
+      <p class="hint">Click-through and never steals focus. Visible over borderless and most fullscreen games on Windows 11; true exclusive-fullscreen games cover it.</p>
+    </div></div>
+    <div class="pnl"><header><h3>Hotkeys</h3><span class="r hd">global · work in game</span></header><div class="bd" id="hotkeys"></div>
+      <div class="bd" style="padding-top:0"><p class="foot" style="margin-top:0">In this window: keys <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd>, <kbd>=</kbd> switch pages.</p></div></div>
+    <div class="pnl"><header><h3>System</h3></header><div class="bd"><div id="sysInfo"></div><div class="row"><button class="btn danger" id="quitBtn">Unlock &amp; quit Game Lock</button></div></div></div>
+  </div>
+</section>
+</main>
+</div>
+<script src="core.js"></script>
+<script src="instruments.js"></script>
+<script src="board.js"></script>
+<script src="hw.js"></script>
+<script src="pages.js"></script>
+<script src="net.js"></script>
+<script src="log.js"></script>
+</body>
+</html>
